@@ -3,14 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>OutsideIn — How the world reports on your home</title>
-    <!-- Tailwind CSS -->
+    <title>OutsideIn — News about your country, reported from abroad</title>
+    <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Newsreader (Editorial Serif) & Inter (Clean Sans) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400&display=swap" rel="stylesheet">
-    
+
     <script>
         tailwind.config = {
             theme: {
@@ -24,7 +24,7 @@
                         ink: '#18181B',
                         muted: '#52525B',
                         borderline: '#E4E4E7',
-                        accent: '#1E3A5F', // Deep editorial slate blue
+                        accent: '#1E3A5F',
                     }
                 }
             }
@@ -37,27 +37,6 @@
             font-family: 'Inter', system-ui, sans-serif;
             -webkit-font-smoothing: antialiased;
         }
-        /* Subtle custom scrollbar */
-        ::-webkit-scrollbar {
-            width: 8px;
-            height: 8px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #FAF9F6;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #D4D4D8;
-            border-radius: 4px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #A1A1AA;
-        }
-        .line-clamp-2 {
-            display: -webkit-box;
-            -webkit-line-clamp: 2;
-            -webkit-box-orient: vertical;
-            overflow: hidden;
-        }
         .line-clamp-3 {
             display: -webkit-box;
             -webkit-line-clamp: 3;
@@ -65,300 +44,264 @@
             overflow: hidden;
         }
         .modal-enter {
-            animation: modalFadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            animation: modalFadeIn 0.18s cubic-bezier(0.16, 1, 0.3, 1) forwards;
         }
         @keyframes modalFadeIn {
-            from { opacity: 0; transform: translateY(12px) scale(0.98); }
+            from { opacity: 0; transform: translateY(10px) scale(0.98); }
             to { opacity: 1; transform: translateY(0) scale(1); }
         }
     </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
-    <!-- Top Masthead / Header -->
-    <header class="bg-paper border-b border-borderline sticky top-0 z-30">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-            <div class="flex items-center gap-3">
-                <a href="#" onclick="resetToDefaults(event)" class="flex items-center gap-2.5 group">
-                    <span class="w-8 h-8 rounded-lg bg-ink text-white flex items-center justify-center font-serif font-bold text-lg tracking-tight group-hover:bg-accent transition-colors">O</span>
-                    <div class="flex flex-col leading-none">
-                        <span class="font-serif font-bold text-2xl tracking-tight text-ink">OutsideIn</span>
-                    </div>
-                </a>
-                <span class="hidden md:inline-block h-5 w-px bg-borderline mx-1"></span>
-                <p class="hidden md:inline-block text-xs text-muted font-medium tracking-wide">How the world reports on your home</p>
-            </div>
+    <!-- 1. Header -->
+    <header class="bg-paper/95 backdrop-blur border-b border-borderline sticky top-0 z-30">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+            <button onclick="resetFilters()" class="flex items-center gap-2.5 text-left group">
+                <span class="w-8 h-8 rounded-lg bg-ink text-white flex items-center justify-center font-serif font-bold text-lg group-hover:bg-accent transition-colors">O</span>
+                <span class="font-serif font-bold text-2xl tracking-tight text-ink">OutsideIn</span>
+                <span class="hidden sm:inline-flex items-center gap-1.5 ml-2 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200/80">
+                    Demo Prototype
+                </span>
+            </button>
 
             <div class="flex items-center gap-2 sm:gap-3">
-                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200/80" title="Using realistic sample data to test layout and UX before connecting live RSS/News APIs">
-                    <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
-                    Demo Data
-                </span>
-                <button onclick="openAboutModal()" class="text-xs font-medium text-muted hover:text-ink transition-colors px-2.5 py-1.5 rounded-lg hover:bg-zinc-200/50">
-                    How it works
+                <button id="savedToggleBtn" onclick="toggleSavedView()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold border border-borderline bg-white text-ink hover:border-zinc-400 transition-all">
+                    <svg id="savedToggleIcon" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/>
+                    </svg>
+                    <span>Saved</span>
+                    <span id="savedCount" class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-paper text-[11px] font-bold text-ink border border-borderline">0</span>
                 </button>
             </div>
         </div>
     </header>
 
-    <!-- Prominent Country Pair Selector Bar -->
-    <section class="bg-white border-b border-borderline shadow-[0_1px_2px_rgba(0,0,0,0.02)]">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                
-                <!-- Country Pair Controls -->
-                <div class="flex flex-wrap items-center gap-2 sm:gap-3">
-                    <!-- News About Dropdown -->
-                    <div class="flex items-center gap-2 bg-paper border border-borderline rounded-xl px-3 py-2 focus-within:ring-2 focus-within:ring-accent/20 focus-within:border-accent transition-all">
-                        <span class="text-[11px] font-semibold uppercase tracking-wider text-muted whitespace-nowrap">News about</span>
-                        <select id="aboutCountrySelect" aria-label="News about country" class="bg-transparent font-semibold text-sm text-ink focus:outline-none cursor-pointer pr-1">
-                            <option value="JP" selected>🇯🇵 Japan</option>
+    <!-- 2. Controls Bar -->
+    <section class="bg-white border-b border-borderline">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 space-y-3">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                <!-- Country Pair Dropdowns + Swap -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <label class="flex items-center gap-2 bg-paper border border-borderline rounded-xl px-3 py-2 focus-within:ring-2 focus-within:ring-accent/20 focus-within:border-accent">
+                        <span class="text-[11px] font-semibold uppercase tracking-wider text-muted">News about</span>
+                        <select id="aboutSelect" class="bg-transparent text-sm font-semibold text-ink focus:outline-none cursor-pointer">
+                            <option value="JP">🇯🇵 Japan</option>
                             <option value="US">🇺🇸 United States</option>
-                            <option value="GB">🇬🇧 United Kingdom</option>
+                            <option value="FR">🇫🇷 France</option>
                             <option value="DE">🇩🇪 Germany</option>
-                            <option value="KR">🇰🇷 South Korea</option>
                         </select>
-                    </div>
+                    </label>
 
-                    <!-- Swap Button -->
-                    <button id="swapBtn" onclick="swapCountries()" title="Swap countries" class="p-2.5 rounded-xl border border-borderline bg-white hover:bg-paper text-muted hover:text-ink transition-all active:scale-95 flex items-center justify-center shadow-sm">
+                    <button onclick="swapCountries()" title="Swap countries" class="p-2.5 rounded-xl border border-borderline bg-white text-muted hover:text-ink hover:bg-paper transition-all active:scale-95">
                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="m16 3 4 4-4 4"></path><path d="M20 7H4"></path><path d="m8 21-4-4 4-4"></path><path d="M4 17h16"></path>
+                            <path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/>
                         </svg>
                     </button>
 
-                    <!-- Reported By Dropdown -->
-                    <div class="flex items-center gap-2 bg-paper border border-borderline rounded-xl px-3 py-2 focus-within:ring-2 focus-within:ring-accent/20 focus-within:border-accent transition-all">
-                        <span class="text-[11px] font-semibold uppercase tracking-wider text-muted whitespace-nowrap">Reported by</span>
-                        <select id="sourceCountrySelect" aria-label="Reported by country" class="bg-transparent font-semibold text-sm text-ink focus:outline-none cursor-pointer pr-1">
-                            <option value="ALL">🌍 All Foreign</option>
-                            <option value="US" selected>🇺🇸 United States</option>
+                    <label class="flex items-center gap-2 bg-paper border border-borderline rounded-xl px-3 py-2 focus-within:ring-2 focus-within:ring-accent/20 focus-within:border-accent">
+                        <span class="text-[11px] font-semibold uppercase tracking-wider text-muted">Reported by</span>
+                        <select id="sourceSelect" class="bg-transparent text-sm font-semibold text-ink focus:outline-none cursor-pointer">
+                            <option value="US">🇺🇸 United States</option>
+                            <option value="JP">🇯🇵 Japan</option>
                             <option value="GB">🇬🇧 United Kingdom</option>
-                            <option value="AU">🇦🇺 Australia</option>
                             <option value="FR">🇫🇷 France</option>
                             <option value="DE">🇩🇪 Germany</option>
-                            <option value="JP">🇯🇵 Japan</option>
                         </select>
-                    </div>
+                    </label>
                 </div>
 
                 <!-- Category Filter Pills -->
-                <div id="categoryPills" class="flex items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0">
-                    <!-- Populated via JS -->
+                <div id="categoryPills" class="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0">
+                    <!-- Rendered via JS -->
                 </div>
             </div>
         </div>
     </section>
 
-    <!-- Main Content Container -->
-    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10">
-
-        <!-- Dynamic Perspective Summary Strip -->
+    <!-- Main Content -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 space-y-8">
+        <!-- Page Heading -->
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-borderline pb-4">
             <div>
-                <p id="perspectiveEyebrow" class="text-xs font-semibold uppercase tracking-widest text-accent mb-1">Outside-In Briefing</p>
-                <h1 id="perspectiveHeading" class="font-serif text-3xl sm:text-4xl font-semibold tracking-tight text-ink">
-                    Japan, as seen from the United States
+                <p id="viewEyebrow" class="text-xs font-semibold uppercase tracking-widest text-accent mb-1">Outside-In Perspective</p>
+                <h1 id="viewHeading" class="font-serif text-3xl sm:text-4xl font-semibold tracking-tight text-ink">
+                    Japan, reported by United States
                 </h1>
             </div>
-            <p id="articleCount" class="text-xs font-medium text-muted whitespace-nowrap">Showing 0 articles</p>
+            <p id="resultCount" class="text-xs font-medium text-muted">Showing 0 articles</p>
         </div>
 
-        <!-- Featured Side-by-Side Framing Contrast Card -->
-        <section id="contrastSection" class="space-y-3">
-            <!-- Populated via JS -->
-        </section>
+        <!-- 3. Featured "Headline Contrast" Card -->
+        <section id="contrastSection"></section>
 
-        <!-- Main Articles Grid -->
-        <section class="space-y-4">
-            <div class="flex items-center justify-between">
-                <h2 class="text-xs font-bold uppercase tracking-widest text-muted">Latest Foreign Coverage</h2>
-                <span class="text-xs text-muted hidden sm:inline">Click any story to inspect its framing angle</span>
-            </div>
+        <!-- 4. Article Feed -->
+        <section id="feedSection" class="space-y-4">
             <div id="articlesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                <!-- Populated via JS -->
+                <!-- Rendered via JS -->
             </div>
         </section>
 
-        <!-- Empty State (Hidden by default) -->
-        <div id="emptyState" class="hidden py-16 text-center bg-white border border-borderline rounded-2xl px-6">
-            <div class="w-12 h-12 mx-auto rounded-full bg-paper border border-borderline flex items-center justify-center text-xl mb-4">🌐</div>
-            <h3 class="font-serif text-xl font-semibold text-ink mb-1">No sample articles for this exact pair yet</h3>
-            <p class="text-sm text-muted max-w-md mx-auto mb-5">Try switching "Reported by" to <strong>All Foreign</strong> or selecting another country pair to explore the prototype data.</p>
-            <button onclick="setReportedBy('ALL')" class="px-4 py-2 bg-ink text-white text-sm font-medium rounded-xl hover:bg-accent transition-colors">
-                Show All Foreign Coverage
+        <!-- 6. Friendly Empty State -->
+        <section id="emptyState" class="hidden bg-white border border-borderline rounded-2xl p-12 text-center">
+            <div class="w-12 h-12 mx-auto mb-4 rounded-full bg-paper border border-borderline flex items-center justify-center text-xl">📰</div>
+            <h3 id="emptyTitle" class="font-serif text-2xl font-semibold text-ink mb-2">No articles found for this selection</h3>
+            <p id="emptyDesc" class="text-sm text-muted max-w-md mx-auto mb-6">
+                This demo prototype doesn't have articles for that exact country pair and category yet. Try resetting your filters to explore the featured stories.
+            </p>
+            <button onclick="resetFilters()" class="px-5 py-2.5 rounded-xl bg-ink text-white text-sm font-medium hover:bg-accent transition-colors">
+                Reset Filters
             </button>
-        </div>
-
+        </section>
     </main>
 
     <!-- Footer -->
-    <footer class="border-t border-borderline bg-white mt-12">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-muted">
-            <div class="flex items-center gap-2">
-                <span class="font-serif font-bold text-base text-ink">OutsideIn</span>
-                <span>•</span>
-                <span>Independent media perspective prototype</span>
-            </div>
-            <div class="flex items-center gap-4">
-                <span>Demo Mode: Curated mock feeds</span>
-                <span>•</span>
-                <span>Ready for RSS / News API integration</span>
-            </div>
+    <footer class="border-t border-borderline bg-white mt-10">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-muted">
+            <span><strong class="font-serif text-sm text-ink">OutsideIn</strong> — See your home through foreign eyes.</span>
+            <span>Standalone Demo Prototype • Ready for GitHub Pages</span>
         </div>
     </footer>
 
-    <!-- Article Detail & Framing Analysis Modal -->
-    <div id="articleModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 sm:p-6 bg-ink/50 backdrop-blur-[2px]" role="dialog" aria-modal="true">
+    <!-- 5. Article Preview Modal -->
+    <div id="articleModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-ink/50 backdrop-blur-[2px]" role="dialog" aria-modal="true">
         <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-borderline modal-enter">
             <div class="sticky top-0 bg-white/95 backdrop-blur border-b border-borderline px-6 py-4 flex items-center justify-between gap-4">
-                <div id="modalSourceBadge" class="flex items-center gap-2 text-xs font-semibold"></div>
-                <button onclick="closeModal()" aria-label="Close modal" class="p-1.5 rounded-lg text-muted hover:text-ink hover:bg-paper transition-colors">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
-                </button>
+                <div id="modalBadge" class="flex items-center gap-2 text-xs font-semibold"></div>
+                <div class="flex items-center gap-2">
+                    <button id="modalBookmarkBtn" onclick="toggleModalBookmark()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-borderline hover:bg-paper transition-colors">
+                        Bookmark
+                    </button>
+                    <button onclick="closeModal()" aria-label="Close modal" class="p-1.5 rounded-lg text-muted hover:text-ink hover:bg-paper transition-colors">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                    </button>
+                </div>
             </div>
-            
-            <div class="p-6 sm:p-8 space-y-6">
+            <div class="p-6 sm:p-8 space-y-5">
                 <div>
-                    <div class="flex items-center gap-2 text-xs text-muted mb-3">
-                        <span id="modalCategory" class="px-2 py-0.5 rounded-md bg-paper border border-borderline font-medium text-ink"></span>
+                    <div class="flex flex-wrap items-center gap-2 text-xs text-muted mb-3">
+                        <span id="modalOutlet" class="font-bold text-ink"></span>
+                        <span>•</span>
+                        <span id="modalCategory" class="px-2 py-0.5 rounded bg-paper border border-borderline font-medium text-ink"></span>
                         <span>•</span>
                         <span id="modalTime"></span>
-                        <span>•</span>
-                        <span id="modalOutlet" class="font-semibold text-ink"></span>
                     </div>
                     <h2 id="modalHeadline" class="font-serif text-2xl sm:text-3xl font-semibold leading-tight text-ink"></h2>
-                    <div id="modalOriginalBox" class="hidden mt-3 p-3 rounded-xl bg-paper border border-borderline text-sm text-muted italic font-serif">
-                        <span class="block text-[10px] font-sans font-semibold uppercase tracking-wider text-muted not-italic mb-1">Original Headline</span>
+                    <div id="modalOriginalWrap" class="hidden mt-3 p-3 rounded-xl bg-paper border border-borderline text-sm text-muted italic font-serif">
+                        <span class="block text-[10px] font-sans font-semibold uppercase tracking-wider not-italic mb-1">Original Headline</span>
                         <span id="modalOriginalText"></span>
                     </div>
                 </div>
 
                 <p id="modalSummary" class="text-[15px] leading-relaxed text-zinc-700"></p>
 
-                <!-- Foreign Framing Angle Callout -->
-                <div class="rounded-xl bg-[#F4F7FA] border border-[#D8E2EC] p-4 sm:p-5 space-y-2">
-                    <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-accent">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
-                        Foreign Framing Angle
-                    </div>
-                    <p id="modalFramingNote" class="text-sm text-zinc-700 leading-relaxed"></p>
+                <div class="rounded-xl bg-[#F4F7FA] border border-[#D8E2EC] p-4 sm:p-5 space-y-1.5">
+                    <p class="text-xs font-bold uppercase tracking-wider text-accent">How it's framed abroad</p>
+                    <p id="modalFraming" class="text-sm text-zinc-700 leading-relaxed"></p>
                 </div>
 
-                <div class="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t border-borderline">
-                    <span class="text-xs text-muted">External link simulation (prototype)</span>
-                    <a id="modalReadBtn" href="#external" onclick="simulateExternalClick(event)" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-ink text-white text-sm font-medium hover:bg-accent transition-colors">
-                        Read on <span id="modalOutletBtnName"></span> ↗
+                <div class="pt-3 border-t border-borderline flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <span class="text-xs text-muted">Demo prototype — external publisher link simulated</span>
+                    <a href="#original-source" onclick="handleExternalClick(event)" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-ink text-white text-sm font-medium hover:bg-accent transition-colors">
+                        Read Original Source ↗
                     </a>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- How It Works Modal -->
-    <div id="aboutModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 sm:p-6 bg-ink/50 backdrop-blur-[2px]" role="dialog" aria-modal="true">
-        <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-borderline modal-enter">
-            <div class="border-b border-borderline px-6 py-4 flex items-center justify-between">
-                <h3 class="font-serif text-xl font-semibold text-ink">About OutsideIn</h3>
-                <button onclick="closeAboutModal()" class="p-1.5 rounded-lg text-muted hover:text-ink hover:bg-paper transition-colors">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
-                </button>
-            </div>
-            <div class="p-6 space-y-4 text-sm text-zinc-700 leading-relaxed">
-                <p><strong>OutsideIn</strong> flips the traditional news feed. Instead of reading domestic outlets about your own country, it surfaces how foreign journalists report on your home.</p>
-                <p>This prototype uses curated <strong>demo data</strong> to test the layout, country-pair swapping, framing contrast cards, and headline translation toggles. When ready for production, it can connect directly to RSS feeds (like Google News country feeds) or news APIs via a lightweight backend cron job.</p>
-                <div class="pt-3 flex justify-end">
-                    <button onclick="closeAboutModal()" class="px-4 py-2 rounded-xl bg-ink text-white text-sm font-medium hover:bg-accent transition-colors">Got it</button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Toast Notification (replaces alert) -->
+    <!-- Subtle Toast Notification -->
     <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] hidden px-4 py-2.5 rounded-xl bg-ink text-white text-xs font-medium shadow-lg"></div>
 
     <script>
-        // Country Metadata Dictionary
+        // Country Metadata
         const COUNTRIES = {
-            JP: { name: 'Japan', flag: '🇯🇵', adj: 'Japanese' },
-            US: { name: 'United States', flag: '🇺🇸', adj: 'US' },
-            GB: { name: 'United Kingdom', flag: '🇬🇧', adj: 'UK' },
-            AU: { name: 'Australia', flag: '🇦🇺', adj: 'Australian' },
-            FR: { name: 'France', flag: '🇫🇷', adj: 'French' },
-            DE: { name: 'Germany', flag: '🇩🇪', adj: 'German' },
-            KR: { name: 'South Korea', flag: '🇰🇷', adj: 'South Korean' }
+            JP: { name: 'Japan', flag: '🇯🇵' },
+            US: { name: 'United States', flag: '🇺🇸' },
+            GB: { name: 'United Kingdom', flag: '🇬🇧' },
+            FR: { name: 'France', flag: '🇫🇷' },
+            DE: { name: 'Germany', flag: '🇩🇪' }
         };
 
-        const CATEGORIES = ['All', 'Politics', 'Business & Economy', 'Culture', 'Tech'];
+        const CATEGORIES = ['All', 'Politics', 'Economy', 'Tech', 'Culture'];
+        const STORAGE_KEY = 'outsidein_saved_ids';
 
-        // Curated Side-by-Side Framing Contrast Stories
+        // Featured Headline Contrast Stories (Domestic vs. Foreign)
         const CONTRAST_STORIES = [
             {
                 about: 'JP',
+                source: 'US',
                 topic: 'Monetary Policy & the Yen',
-                left: {
-                    source: 'US',
-                    outlet: 'The Wall Street Journal',
-                    headline: 'Why a Weaker Yen Is Becoming a Headache for Washington and Wall Street',
-                    excerpt: 'US coverage centers on Treasury yields, carry-trade unwinding risks, and competitive pressure on American automakers.',
-                    angle: 'Economic Spillover'
-                },
-                right: {
-                    source: 'GB',
-                    outlet: 'Financial Times',
-                    headline: 'Bank of Japan Walks a Tightrope as Wage Growth Finally Outpaces Caution',
-                    excerpt: 'British financial press emphasizes Tokyo’s structural escape from decades of deflation and corporate governance reforms.',
-                    angle: 'Structural Reform'
-                }
+                domesticOutlet: 'Nikkei Shimbun',
+                domesticHeadline: 'Bank of Japan Weighs Wage Momentum Against Household Cost-of-Living Pressures',
+                domesticSummary: 'Domestic press focuses on supermarket prices, small-business labor costs, and gradual wage negotiations.',
+                foreignOutlet: 'The Wall Street Journal',
+                foreignHeadline: 'A Weak Yen Is Turning Into a Fresh Headache for Wall Street and US Automakers',
+                foreignSummary: 'US reporting frames the same policy decision around Treasury yields, trade competitiveness, and global markets.'
             },
             {
                 about: 'US',
+                source: 'JP',
                 topic: 'Semiconductor Trade & Tariffs',
-                left: {
-                    source: 'JP',
-                    outlet: 'Nikkei Asia',
-                    headline: 'US Chip Restrictions Force Asian Suppliers to Redraw Decades-Old Factory Maps',
-                    excerpt: 'Japanese business reporting focuses heavily on supply-chain resilience and compliance costs for materials makers.',
-                    angle: 'Supply Chain Impact'
-                },
-                right: {
-                    source: 'DE',
-                    outlet: 'Der Spiegel',
-                    headline: 'Washington’s Industrial Policy Puts European Manufacturers in a Strategic Squeeze',
-                    excerpt: 'German coverage frames the story around subsidy competition and whether Berlin can protect its industrial base.',
-                    angle: 'European Competitiveness'
-                }
+                domesticOutlet: 'The New York Times',
+                domesticHeadline: 'Washington Expands Domestic Chip Incentives to Rebuild American Manufacturing',
+                domesticSummary: 'US coverage highlights domestic job creation, national security, and bipartisan industrial policy.',
+                foreignOutlet: 'Nikkei Asia',
+                foreignHeadline: 'US Export Curbs Force Japanese Suppliers to Redraw Long-Standing Factory Networks',
+                foreignSummary: 'Japanese coverage concentrates on compliance costs and supply-chain resilience across East Asia.'
+            },
+            {
+                about: 'JP',
+                source: 'FR',
+                topic: 'Tourism in Kyoto',
+                domesticOutlet: 'The Asahi Shimbun',
+                domesticHeadline: 'Kyoto Residents Debate Bus Congestion and New Transit Etiquette Campaigns',
+                domesticSummary: 'Local reporting zeroes in on daily commuter disruptions and municipal funding for upkeep.',
+                foreignOutlet: 'Le Monde',
+                foreignHeadline: 'In Kyoto, the Quiet Elegance of Old Japan Confronts the Tide of Mass Tourism',
+                foreignSummary: 'French coverage frames the story as a cultural preservation story about tradition vs. globalization.'
+            },
+            {
+                about: 'DE',
+                source: 'US',
+                topic: 'European Auto Transition',
+                domesticOutlet: 'Frankfurter Allgemeine',
+                domesticHeadline: 'German Carmakers Press Berlin for Clearer Charging Infrastructure Targets',
+                domesticSummary: 'Domestic press emphasizes grid readiness, factory jobs, and domestic policy alignment.',
+                foreignOutlet: 'Bloomberg',
+                foreignHeadline: 'Germany’s Auto Giants Face a Historic Margin Squeeze in the Global EV Race',
+                foreignSummary: 'US business coverage frames the shift as an existential competitiveness battle against US and Chinese rivals.'
             }
         ];
 
-        // Rich Mock Articles Dataset
+        // Realistic Demo Articles Dataset
         const ARTICLES = [
-            // JAPAN reported by US
+            // Japan reported by US
             {
                 id: 1,
                 about: 'JP',
                 source: 'US',
                 outlet: 'The New York Times',
                 category: 'Culture',
+                time: '2h ago',
+                lang: 'en',
                 headline: 'As Overtourism Peaks in Kyoto, Japan Experiments With Dual Pricing for Locals',
                 summary: 'Record-breaking visitor numbers fueled by the weak yen have pushed historic districts to consider tiered fees at temples and transit hubs.',
-                fullSummary: 'With international arrivals surpassing pre-pandemic highs, municipalities across Japan are debating how to balance tourism revenue with daily livability. US outlets frequently highlight the stark contrast between the affordability of Japan for American travelers and the strain felt by local residents in Kyoto and near Mount Fuji.',
-                framingNote: 'American coverage often reads through the lens of the US traveler—emphasizing exchange-rate bargains alongside the preservation of iconic destinations.',
-                time: '2h ago',
-                lang: 'en'
+                fullSummary: 'With international arrivals surpassing pre-pandemic highs, municipalities across Japan are debating how to balance tourism revenue with daily livability. Dual pricing is emerging as a practical compromise at popular landmarks.',
+                framing: 'American coverage often reads through the lens of the US traveler—contrasting exchange-rate bargains with the strain felt by local neighborhoods.'
             },
             {
                 id: 2,
                 about: 'JP',
                 source: 'US',
                 outlet: 'Bloomberg',
-                category: 'Business & Economy',
-                headline: 'Japan’s Corporate Shake-Up Is Quietly Luring Billions Back From US Pension Funds',
-                summary: 'Tokyo Stock Exchange reforms pushing firms to unwind cross-shareholdings are creating the strongest foreign investor appetite in a decade.',
-                fullSummary: 'Pressure from the Tokyo Stock Exchange for companies trading below book value to boost shareholder returns is starting to pay off. American institutional investors who had written off Japanese equities for years are reallocating capital toward industrial automation and trading houses.',
-                framingNote: 'Focuses strictly on shareholder value, return on equity, and comparisons with Wall Street activism.',
+                category: 'Economy',
                 time: '4h ago',
-                lang: 'en'
+                lang: 'en',
+                headline: 'Japan’s Corporate Shake-Up Is Quietly Luring Billions Back From US Pension Funds',
+                summary: 'Tokyo Stock Exchange reforms pushing firms to boost shareholder returns are creating the strongest foreign investor appetite in a decade.',
+                fullSummary: 'Pressure on companies trading below book value to unwind cross-shareholdings is paying off. US institutional investors are steadily reallocating capital toward Japanese industrial leaders and trading houses.',
+                framing: 'Focuses strictly on shareholder value, capital efficiency, and comparisons with Wall Street activism.'
             },
             {
                 id: 3,
@@ -366,12 +309,12 @@
                 source: 'US',
                 outlet: 'Associated Press',
                 category: 'Politics',
-                headline: 'Japan Deepens Indo-Pacific Defense Ties Amid Shifting Regional Security Calculus',
-                summary: 'Tokyo’s expanding defense budget and joint exercises reflect a pragmatic pivot toward closer coordination with Washington and Canberra.',
-                fullSummary: 'Japan is accelerating its multi-year defense buildup, investing in counterstrike capabilities and resilient supply chains. American reporting frames these moves largely as a stabilizing pillar for the US-Japan alliance in the Indo-Pacific.',
-                framingNote: 'Framed primarily around geopolitical alliances and US strategic commitments, with less emphasis on domestic constitutional debates inside Japan.',
                 time: '6h ago',
-                lang: 'en'
+                lang: 'en',
+                headline: 'Japan Deepens Indo-Pacific Defense Ties Amid Shifting Regional Security Calculus',
+                summary: 'Tokyo’s expanding defense budget and joint exercises reflect a pragmatic pivot toward closer coordination with Washington.',
+                fullSummary: 'Japan is accelerating investments in resilient supply chains and defense readiness. American reporting views these moves largely as a stabilizing pillar for regional alliances.',
+                framing: 'Framed around geopolitical alliances and US strategic commitments rather than domestic constitutional debates.'
             },
             {
                 id: 4,
@@ -379,171 +322,133 @@
                 source: 'US',
                 outlet: 'WIRED',
                 category: 'Tech',
-                headline: 'How Japan’s Aging Workforce Is Turning Convenience Stores Into Robotics Testbeds',
-                summary: 'Faced with chronic labor shortages, major retail chains are deploying shelf-stocking bots and automated checkout pilots faster than Western peers.',
-                fullSummary: 'Rather than viewing automation as a threat to employment, Japanese retailers are racing to deploy practical robotics and remote-operated avatars to keep 24-hour stores running in aging neighborhoods.',
-                framingNote: 'Highlights demographic necessity as a uniquely constructive driver for AI and robotics adoption compared to Silicon Valley anxieties.',
                 time: '9h ago',
-                lang: 'en'
+                lang: 'en',
+                headline: 'How Japan’s Aging Workforce Is Turning Convenience Stores Into Robotics Testbeds',
+                summary: 'Major retail chains are deploying shelf-stocking bots and automated checkout pilots faster than Western peers to offset labor shortages.',
+                fullSummary: 'Rather than viewing automation as a threat to employment, Japanese retailers are racing to deploy practical robotics and remote-operated avatars to keep 24-hour stores running smoothly.',
+                framing: 'Highlights demographic necessity as a uniquely constructive driver for robotics compared to Silicon Valley anxieties.'
             },
 
-            // JAPAN reported by UK
+            // US reported by Japan (Non-English with Translation Toggle)
             {
                 id: 5,
-                about: 'JP',
-                source: 'GB',
-                outlet: 'Financial Times',
-                category: 'Business & Economy',
-                headline: 'Tokyo’s Quiet Return to Inflation Rewrites the Playbook for Global Bond Traders',
-                summary: 'After decades of ultra-low rates, even modest shifts from the Bank of Japan are reverberating across European and UK gilt markets.',
-                fullSummary: 'British financial correspondents emphasize the global capital flow implications of Japan’s policy normalization, noting how Japanese insurers—long the world’s biggest buyers of foreign debt—are slowly bringing funds back home.',
-                framingNote: 'Treats Japan as a critical macro hinge for London and European fixed-income markets.',
-                time: '3h ago',
-                lang: 'en'
-            },
-            {
-                id: 6,
-                about: 'JP',
-                source: 'GB',
-                outlet: 'The Guardian',
-                category: 'Culture',
-                headline: 'Inside Japan’s Rural House Revival: Young Families Trading Tokyo Commutes for Akiya',
-                summary: 'Remote work and rising urban rents are driving a new wave of domestic and foreign buyers to renovate abandoned countryside homes.',
-                fullSummary: 'Once seen solely as a symbol of demographic decline, Japan’s millions of vacant homes—known as akiya—are gaining a second life as studios, cafés, and family residences in Nagano and Wakayama.',
-                framingNote: 'Balances lifestyle curiosity with broader commentary on housing affordability in the UK.',
-                time: '7h ago',
-                lang: 'en'
-            },
-
-            // JAPAN reported by Australia
-            {
-                id: 7,
-                about: 'JP',
-                source: 'AU',
-                outlet: 'The Sydney Morning Herald',
-                category: 'Politics',
-                headline: 'Canberra and Tokyo Align on Clean Hydrogen and Critical Minerals Security',
-                summary: 'New bilateral agreements aim to guarantee reliable energy exports while helping Japan meet ambitious decarbonization milestones.',
-                fullSummary: 'As Australia transitions away from thermal coal exports, energy partnerships with Japan are shifting toward liquefied hydrogen, ammonia, and rare-earth processing.',
-                framingNote: 'Frames Japan primarily as Australia’s indispensable economic and energy transition partner.',
-                time: '5h ago',
-                lang: 'en'
-            },
-
-            // JAPAN reported by France (With Translation Toggle)
-            {
-                id: 8,
-                about: 'JP',
-                source: 'FR',
-                outlet: 'Le Monde',
-                category: 'Culture',
-                headline: 'In Japan, the Art of Repair and Slow Craft Resists the Tide of Fast Fashion',
-                originalHeadline: 'Au Japon, l’art de la réparation résiste face à la mode rapide',
-                summary: 'French cultural reporting examines how traditional repair techniques like sashiko and kintsugi are inspiring younger designers in Tokyo.',
-                fullSummary: 'Drawing parallels with European sustainability debates, Le Monde explores how independent Japanese ateliers are elevating durability and visible mending into modern luxury aesthetics.',
-                framingNote: 'Reflects the strong French editorial interest in craftsmanship, philosophy of objects, and cultural comparisons with Paris.',
-                time: '8h ago',
-                lang: 'fr'
-            },
-
-            // JAPAN reported by Germany (With Translation Toggle)
-            {
-                id: 9,
-                about: 'JP',
-                source: 'DE',
-                outlet: 'Der Spiegel',
-                category: 'Tech',
-                headline: 'What Germany’s Carmakers Are Learning From Japan’s Hybrid Strategy',
-                originalHeadline: 'Was deutsche Autobauer von Japans Hybrid-Strategie lernen können',
-                summary: 'As pure EV demand cools in Europe, German analysts take a second look at Toyota’s pragmatic multi-pathway bet on hybrids.',
-                fullSummary: 'Long criticized by Western regulators for moving slowly on battery-electric vehicles, Japanese automakers are now posting record margins on hybrids—prompting soul-searching in Stuttgart and Wolfsburg.',
-                framingNote: 'Uses Japan as a mirror to critique German industrial strategy and EU timelines.',
-                time: '10h ago',
-                lang: 'de'
-            },
-
-            // UNITED STATES reported by JAPAN (For Swap button demo!)
-            {
-                id: 10,
                 about: 'US',
                 source: 'JP',
                 outlet: 'Nikkei Asia',
-                category: 'Business & Economy',
+                category: 'Economy',
+                time: '3h ago',
+                lang: 'ja',
                 headline: 'Japanese Automakers Weigh New North American Factory Shifts Ahead of US Trade Reviews',
                 originalHeadline: '米国の通商見直しを前に、日本の自動車メーカーが北米生産の再編を検討',
                 summary: 'Tokyo’s leading business daily tracks how potential US tariff adjustments could reshape supply lines across Ohio, Kentucky, and Mexico.',
-                fullSummary: 'With North America representing the largest profit engine for major Japanese carmakers, executives in Tokyo are drafting contingency plans to increase domestic US content and hybrid assembly.',
-                framingNote: 'Calm, operational focus on supply chains and bilateral trade predictability rather than domestic partisan politics.',
-                time: '2h ago',
-                lang: 'ja'
+                fullSummary: 'With North America representing a core profit engine for major Japanese carmakers, executives in Tokyo are drafting contingency plans to increase domestic US content and hybrid assembly.',
+                framing: 'Calm, operational focus on supply chains and trade predictability rather than domestic US partisan politics.'
             },
             {
-                id: 11,
+                id: 6,
                 about: 'US',
                 source: 'JP',
                 outlet: 'The Asahi Shimbun',
                 category: 'Politics',
-                headline: 'How US Inflation Debates Are Shaping Household Budgets—and Global FX Markets',
+                time: '5h ago',
+                lang: 'ja',
+                headline: 'How US Inflation Debates Are Shaping Household Budgets and Global FX Markets',
                 originalHeadline: '米国のインフレ論争が家計と世界の外国為替市場に与える影響',
                 summary: 'Japanese readers follow Federal Reserve commentary closely because US rate differentials directly move the dollar-yen exchange rate.',
                 fullSummary: 'For households in Japan paying more for imported food and energy, decisions made at the Federal Reserve often feel as immediate as domestic policy shifts.',
-                framingNote: 'Translates American domestic politics directly into its currency and cost-of-living impact abroad.',
-                time: '5h ago',
-                lang: 'ja'
+                framing: 'Translates American domestic politics directly into its currency and cost-of-living impact abroad.'
             },
+
+            // Japan reported by UK
+            {
+                id: 7,
+                about: 'JP',
+                source: 'GB',
+                outlet: 'Financial Times',
+                category: 'Economy',
+                time: '4h ago',
+                lang: 'en',
+                headline: 'Tokyo’s Quiet Return to Inflation Rewrites the Playbook for Global Bond Traders',
+                summary: 'After decades of ultra-low rates, even modest shifts from the Bank of Japan are reverberating across European and UK gilt markets.',
+                fullSummary: 'British financial correspondents emphasize the global capital flow implications of Japan’s policy normalization as Japanese insurers gradually bring more investment home.',
+                framing: 'Treats Japan as a critical macro hinge for London and European fixed-income markets.'
+            },
+            {
+                id: 8,
+                about: 'JP',
+                source: 'GB',
+                outlet: 'The Guardian',
+                category: 'Culture',
+                time: '7h ago',
+                lang: 'en',
+                headline: 'Inside Japan’s Rural House Revival: Young Families Trading Tokyo Commutes for Akiya',
+                summary: 'Remote work and rising urban rents are driving a new wave of buyers to renovate abandoned countryside homes.',
+                fullSummary: 'Once seen solely as a symbol of demographic decline, Japan’s vacant homes—known as akiya—are gaining a second life as studios, cafés, and family residences.',
+                framing: 'Balances lifestyle curiosity with broader commentary on housing affordability in the UK.'
+            },
+
+            // Japan reported by France (Non-English)
+            {
+                id: 9,
+                about: 'JP',
+                source: 'FR',
+                outlet: 'Le Monde',
+                category: 'Culture',
+                time: '8h ago',
+                lang: 'fr',
+                headline: 'In Japan, the Art of Repair and Slow Craft Resists the Tide of Fast Fashion',
+                originalHeadline: 'Au Japon, l’art de la réparation résiste face à la mode rapide',
+                summary: 'French cultural reporting examines how traditional repair techniques like sashiko and kintsugi are inspiring younger designers in Tokyo.',
+                fullSummary: 'Drawing parallels with European sustainability debates, Le Monde explores how independent Japanese ateliers are elevating durability and visible mending into modern luxury aesthetics.',
+                framing: 'Reflects strong French editorial interest in craftsmanship, philosophy of objects, and cultural comparisons with Paris.'
+            },
+
+            // Japan reported by Germany (Non-English)
+            {
+                id: 10,
+                about: 'JP',
+                source: 'DE',
+                outlet: 'Der Spiegel',
+                category: 'Tech',
+                time: '10h ago',
+                lang: 'de',
+                headline: 'What Germany’s Carmakers Are Learning From Japan’s Hybrid Strategy',
+                originalHeadline: 'Was deutsche Autobauer von Japans Hybrid-Strategie lernen können',
+                summary: 'As pure EV demand cools in Europe, German analysts take a second look at Toyota’s pragmatic multi-pathway bet on hybrids.',
+                fullSummary: 'Japanese automakers are posting resilient margins on hybrids—prompting renewed industrial strategy debates across Stuttgart and Wolfsburg.',
+                framing: 'Uses Japan as a mirror to examine German industrial strategy and EU transition timelines.'
+            },
+
+            // France reported by US
+            {
+                id: 11,
+                about: 'FR',
+                source: 'US',
+                outlet: 'The Washington Post',
+                category: 'Tech',
+                time: '5h ago',
+                lang: 'en',
+                headline: 'Paris Is Quietly Building Europe’s Most Ambitious Open-Source AI Ecosystem',
+                summary: 'Back-to-back startup funding rounds and public research labs are turning France into a serious transatlantic AI hub.',
+                fullSummary: 'Armed with deep engineering talent and relatively low-carbon nuclear energy, Parisian labs are challenging Silicon Valley’s dominance in foundational AI models.',
+                framing: 'Evaluates France’s tech rise largely through the benchmark of US venture capital and Silicon Valley rivalry.'
+            },
+
+            // Germany reported by France (Non-English)
             {
                 id: 12,
-                about: 'US',
-                source: 'GB',
-                outlet: 'BBC News',
-                category: 'Tech',
-                headline: 'Silicon Valley’s AI Energy Crunch Sparks a Fresh Look at Nuclear Power Deals',
-                summary: 'US tech giants are signing long-term agreements to revive shuttered reactors to power next-generation data centers.',
-                fullSummary: 'The surge in electricity demand from AI training clusters is transforming energy policy across several US states, prompting utilities to rethink retirement schedules.',
-                framingNote: 'Focuses on the environmental and grid-infrastructure tension behind America’s AI boom.',
-                time: '4h ago',
-                lang: 'en'
-            },
-            // UK & DE & KR Samples
-            {
-                id: 13,
-                about: 'GB',
-                source: 'US',
-                outlet: 'CNBC',
-                category: 'Business & Economy',
-                headline: 'London Fights to Retain Global IPO Listings as US Markets Draw High-Growth Tech',
-                summary: 'UK regulators are streamlining listing rules to stem the migration of British tech firms toward New York exchanges.',
-                fullSummary: 'Deep capital pools and higher tech valuations in the US continue to test the City of London’s competitiveness post-Brexit.',
-                framingNote: 'Reads as a transatlantic competitiveness check between Wall Street and the City.',
-                time: '6h ago',
-                lang: 'en'
-            },
-            {
-                id: 14,
                 about: 'DE',
                 source: 'FR',
                 outlet: 'Les Échos',
-                category: 'Business & Economy',
+                category: 'Economy',
+                time: '6h ago',
+                lang: 'fr',
                 headline: 'Germany Debates Debt Brake Flexibility to Fund Rail and Grid Modernization',
                 originalHeadline: 'L’Allemagne débat d’un assouplissement du frein à l’endettement',
                 summary: 'Paris watches closely as Berlin weighs fiscal rules against the urgent need for infrastructure investment.',
                 fullSummary: 'For France, Germany’s internal fiscal debate carries outsized importance for the stability and growth outlook of the entire Eurozone.',
-                framingNote: 'Treats German domestic budget rules as a shared European economic question.',
-                time: '7h ago',
-                lang: 'fr'
-            },
-            {
-                id: 15,
-                about: 'KR',
-                source: 'US',
-                outlet: 'The New York Times',
-                category: 'Culture',
-                headline: 'Seoul’s Indie Bookstores Are Becoming Unexpected Sanctuaries in a Hyper-Digital City',
-                summary: 'Young South Koreans are flocking to small, curated neighborhood bookshops for analog quiet and community discussion.',
-                fullSummary: 'Even in one of the world’s most connected capitals, independent print shops are thriving by offering intimate spaces away from algorithmic feeds.',
-                framingNote: 'Classic foreign-correspondent feature capturing cultural counter-trends.',
-                time: '11h ago',
-                lang: 'en'
+                framing: 'Treats German domestic budget rules as a shared European economic question.'
             }
         ];
 
@@ -552,98 +457,78 @@
             about: 'JP',
             source: 'US',
             category: 'All',
-            showOriginalMap: {} // Track per-article translation toggle
+            showSavedOnly: false,
+            savedIds: loadSavedIds(),
+            showOriginalMap: {},
+            activeModalId: null
         };
 
-        // DOM Elements
-        const aboutSelect = document.getElementById('aboutCountrySelect');
-        const sourceSelect = document.getElementById('sourceCountrySelect');
+        // Load bookmarks safely from localStorage
+        function loadSavedIds() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                return raw ? JSON.parse(raw) : [];
+            } catch {
+                return [];
+            }
+        }
+
+        function persistSavedIds() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state.savedIds));
+            } catch {
+                // Ignore storage quota errors in restricted frames
+            }
+        }
+
+        // DOM References
+        const aboutSelect = document.getElementById('aboutSelect');
+        const sourceSelect = document.getElementById('sourceSelect');
         const categoryPills = document.getElementById('categoryPills');
+        const viewEyebrow = document.getElementById('viewEyebrow');
+        const viewHeading = document.getElementById('viewHeading');
+        const resultCount = document.getElementById('resultCount');
         const contrastSection = document.getElementById('contrastSection');
         const articlesGrid = document.getElementById('articlesGrid');
         const emptyState = document.getElementById('emptyState');
-        const perspectiveHeading = document.getElementById('perspectiveHeading');
-        const articleCount = document.getElementById('articleCount');
+        const savedCount = document.getElementById('savedCount');
+        const savedToggleBtn = document.getElementById('savedToggleBtn');
+        const savedToggleIcon = document.getElementById('savedToggleIcon');
 
-        // Initialize App
         function init() {
+            aboutSelect.value = state.about;
+            sourceSelect.value = state.source;
+
             aboutSelect.addEventListener('change', (e) => {
                 state.about = e.target.value;
+                state.showSavedOnly = false;
                 renderAll();
             });
             sourceSelect.addEventListener('change', (e) => {
                 state.source = e.target.value;
+                state.showSavedOnly = false;
                 renderAll();
             });
-            renderAll();
-        }
 
-        function resetToDefaults(e) {
-            if (e) e.preventDefault();
-            state.about = 'JP';
-            state.source = 'US';
-            state.category = 'All';
-            aboutSelect.value = 'JP';
-            sourceSelect.value = 'US';
-            renderAll();
-        }
-
-        function setReportedBy(code) {
-            state.source = code;
-            sourceSelect.value = code;
             renderAll();
         }
 
         function swapCountries() {
-            if (state.source === 'ALL') {
-                showToast('Pick a specific country in "Reported by" to swap perspectives.');
+            const nextAbout = state.source;
+            const nextSource = state.about;
+            const canAbout = [...aboutSelect.options].some(o => o.value === nextAbout);
+            const canSource = [...sourceSelect.options].some(o => o.value === nextSource);
+
+            if (!canAbout || !canSource) {
+                showToast('Swap works between pairs in both dropdowns (e.g. Japan ↔ US, France ↔ Germany).');
                 return;
             }
-            const prevAbout = state.about;
-            const prevSource = state.source;
-            
-            // Update dropdown options safely if they exist in the target select
-            const hasNewAbout = [...aboutSelect.options].some(o => o.value === prevSource);
-            const hasNewSource = [...sourceSelect.options].some(o => o.value === prevAbout);
-            
-            if (hasNewAbout && hasNewSource) {
-                state.about = prevSource;
-                state.source = prevAbout;
-                aboutSelect.value = state.about;
-                sourceSelect.value = state.source;
-                renderAll();
-                showToast(`Swapped: Now viewing ${COUNTRIES[state.about].name} reported by ${COUNTRIES[state.source].name}`);
-            } else {
-                showToast('Swap is supported between featured country pairs (e.g. Japan ↔ US).');
-            }
-        }
-
-        function toggleTranslation(articleId, event) {
-            event.stopPropagation();
-            state.showOriginalMap[articleId] = !state.showOriginalMap[articleId];
-            renderArticles();
-        }
-
-        function renderAll() {
-            renderCategories();
-            renderHeading();
-            renderContrast();
-            renderArticles();
-        }
-
-        function renderCategories() {
-            categoryPills.innerHTML = CATEGORIES.map(cat => {
-                const active = state.category === cat;
-                return `
-                    <button onclick="setCategory('${cat}')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all border ${
-                        active 
-                        ? 'bg-ink text-white border-ink shadow-sm' 
-                        : 'bg-white text-muted border-borderline hover:border-zinc-400 hover:text-ink'
-                    }">
-                        ${cat}
-                    </button>
-                `;
-            }).join('');
+            state.about = nextAbout;
+            state.source = nextSource;
+            state.showSavedOnly = false;
+            aboutSelect.value = state.about;
+            sourceSelect.value = state.source;
+            renderAll();
         }
 
         function setCategory(cat) {
@@ -651,59 +536,132 @@
             renderAll();
         }
 
-        function renderHeading() {
-            const aboutName = COUNTRIES[state.about]?.name || state.about;
-            if (state.source === 'ALL') {
-                perspectiveHeading.textContent = `${aboutName}, as seen from around the world`;
+        function toggleSavedView() {
+            state.showSavedOnly = !state.showSavedOnly;
+            renderAll();
+        }
+
+        function resetFilters() {
+            state.about = 'JP';
+            state.source = 'US';
+            state.category = 'All';
+            state.showSavedOnly = false;
+            aboutSelect.value = 'JP';
+            sourceSelect.value = 'US';
+            renderAll();
+        }
+
+        function toggleBookmark(id, event) {
+            if (event) event.stopPropagation();
+            if (state.savedIds.includes(id)) {
+                state.savedIds = state.savedIds.filter(item => item !== id);
+                showToast('Removed from Saved');
             } else {
-                const sourceName = COUNTRIES[state.source]?.name || state.source;
-                perspectiveHeading.textContent = `${aboutName}, as seen from ${sourceName}`;
+                state.savedIds.push(id);
+                showToast('Saved to bookmarks');
+            }
+            persistSavedIds();
+            renderAll();
+            if (state.activeModalId === id) {
+                updateModalBookmarkBtn(id);
             }
         }
 
+        function toggleTranslation(id, event) {
+            event.stopPropagation();
+            state.showOriginalMap[id] = !state.showOriginalMap[id];
+            renderArticles();
+        }
+
+        function renderAll() {
+            updateSavedUI();
+            renderCategories();
+            renderHeaderText();
+            renderContrast();
+            renderArticles();
+        }
+
+        function updateSavedUI() {
+            savedCount.textContent = state.savedIds.length;
+            if (state.showSavedOnly) {
+                savedToggleBtn.classList.add('bg-ink', 'text-white', 'border-ink');
+                savedToggleBtn.classList.remove('bg-white', 'text-ink', 'border-borderline');
+                savedToggleIcon.setAttribute('fill', 'currentColor');
+            } else {
+                savedToggleBtn.classList.remove('bg-ink', 'text-white', 'border-ink');
+                savedToggleBtn.classList.add('bg-white', 'text-ink', 'border-borderline');
+                savedToggleIcon.setAttribute('fill', 'none');
+            }
+        }
+
+        function renderCategories() {
+            categoryPills.innerHTML = CATEGORIES.map(cat => {
+                const active = state.category === cat;
+                return `
+                    <button onclick="setCategory('${cat}')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap border transition-all ${
+                        active
+                            ? 'bg-ink text-white border-ink'
+                            : 'bg-white text-muted border-borderline hover:border-zinc-400 hover:text-ink'
+                    }">
+                        ${cat}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function renderHeaderText() {
+            if (state.showSavedOnly) {
+                viewEyebrow.textContent = 'Your Reading List';
+                viewHeading.textContent = 'Saved Articles';
+                return;
+            }
+            const aboutName = COUNTRIES[state.about]?.name || state.about;
+            const sourceName = COUNTRIES[state.source]?.name || state.source;
+            viewEyebrow.textContent = 'Outside-In Perspective';
+            viewHeading.textContent = `${aboutName}, reported by ${sourceName}`;
+        }
+
         function renderContrast() {
-            const match = CONTRAST_STORIES.find(c => c.about === state.about);
+            if (state.showSavedOnly) {
+                contrastSection.innerHTML = '';
+                contrastSection.classList.add('hidden');
+                return;
+            }
+            const match = CONTRAST_STORIES.find(c => c.about === state.about && c.source === state.source);
             if (!match) {
+                contrastSection.innerHTML = '';
                 contrastSection.classList.add('hidden');
                 return;
             }
             contrastSection.classList.remove('hidden');
-            const leftCountry = COUNTRIES[match.left.source];
-            const rightCountry = COUNTRIES[match.right.source];
+            const aboutC = COUNTRIES[match.about];
+            const sourceC = COUNTRIES[match.source];
 
             contrastSection.innerHTML = `
-                <div class="rounded-2xl border border-borderline bg-white overflow-hidden shadow-[0_2px_10px_rgba(0,0,0,0.03)]">
+                <div class="bg-white border border-borderline rounded-2xl overflow-hidden shadow-[0_2px_10px_rgba(0,0,0,0.03)]">
                     <div class="bg-paper border-b border-borderline px-5 py-2.5 flex flex-wrap items-center justify-between gap-2">
                         <div class="flex items-center gap-2">
-                            <span class="px-2 py-0.5 rounded bg-accent text-white text-[10px] font-bold uppercase tracking-wider">Framing Contrast</span>
-                            <span class="text-xs font-semibold text-ink">Same story, two foreign lenses: <span class="font-normal text-muted">${match.topic}</span></span>
+                            <span class="px-2 py-0.5 rounded bg-accent text-white text-[10px] font-bold uppercase tracking-wider">Headline Contrast</span>
+                            <span class="text-xs font-semibold text-ink">${match.topic}</span>
                         </div>
-                        <span class="text-[11px] font-medium text-muted">Side-by-side comparison</span>
+                        <span class="text-[11px] text-muted">Domestic vs. Foreign framing</span>
                     </div>
                     <div class="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-borderline">
-                        <!-- Left Lens -->
-                        <div class="p-5 sm:p-6 hover:bg-paper/50 transition-colors">
-                            <div class="flex items-center justify-between gap-2 mb-3">
-                                <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-ink">
-                                    <span>${leftCountry.flag}</span> ${leftCountry.adj} Perspective
-                                </span>
-                                <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-zinc-100 text-muted border border-zinc-200">${match.left.angle}</span>
+                        <div class="p-5 sm:p-6">
+                            <div class="flex items-center justify-between gap-2 mb-2.5">
+                                <span class="text-xs font-semibold text-ink">${aboutC.flag} Domestic Framing</span>
+                                <span class="text-[11px] font-medium text-muted">${match.domesticOutlet}</span>
                             </div>
-                            <h3 class="font-serif text-xl font-semibold leading-snug text-ink mb-2">${match.left.headline}</h3>
-                            <p class="text-xs text-muted leading-relaxed mb-3">${match.left.excerpt}</p>
-                            <span class="text-[11px] font-bold uppercase tracking-wider text-zinc-500">${match.left.outlet}</span>
+                            <h3 class="font-serif text-xl font-semibold leading-snug text-ink mb-2">${match.domesticHeadline}</h3>
+                            <p class="text-xs text-muted leading-relaxed">${match.domesticSummary}</p>
                         </div>
-                        <!-- Right Lens -->
-                        <div class="p-5 sm:p-6 hover:bg-paper/50 transition-colors">
-                            <div class="flex items-center justify-between gap-2 mb-3">
-                                <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-ink">
-                                    <span>${rightCountry.flag}</span> ${rightCountry.adj} Perspective
-                                </span>
-                                <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-zinc-100 text-muted border border-zinc-200">${match.right.angle}</span>
+                        <div class="p-5 sm:p-6 bg-[#FAFBFD]">
+                            <div class="flex items-center justify-between gap-2 mb-2.5">
+                                <span class="text-xs font-semibold text-accent">${sourceC.flag} Foreign Framing</span>
+                                <span class="text-[11px] font-medium text-muted">${match.foreignOutlet}</span>
                             </div>
-                            <h3 class="font-serif text-xl font-semibold leading-snug text-ink mb-2">${match.right.headline}</h3>
-                            <p class="text-xs text-muted leading-relaxed mb-3">${match.right.excerpt}</p>
-                            <span class="text-[11px] font-bold uppercase tracking-wider text-zinc-500">${match.right.outlet}</span>
+                            <h3 class="font-serif text-xl font-semibold leading-snug text-ink mb-2">${match.foreignHeadline}</h3>
+                            <p class="text-xs text-muted leading-relaxed">${match.foreignSummary}</p>
                         </div>
                     </div>
                 </div>
@@ -711,69 +669,81 @@
         }
 
         function renderArticles() {
-            const filtered = ARTICLES.filter(a => {
-                const matchAbout = a.about === state.about;
-                const matchSource = state.source === 'ALL' ? (a.source !== state.about) : (a.source === state.source);
-                const matchCat = state.category === 'All' || a.category === state.category;
-                return matchAbout && matchSource && matchCat;
+            const filtered = ARTICLES.filter(article => {
+                const catMatch = state.category === 'All' || article.category === state.category;
+                if (state.showSavedOnly) {
+                    return state.savedIds.includes(article.id) && catMatch;
+                }
+                return article.about === state.about && article.source === state.source && catMatch;
             });
 
-            articleCount.textContent = `Showing ${filtered.length} article${filtered.length === 1 ? '' : 's'}`;
+            resultCount.textContent = `Showing ${filtered.length} article${filtered.length === 1 ? '' : 's'}`;
 
             if (filtered.length === 0) {
                 articlesGrid.innerHTML = '';
                 emptyState.classList.remove('hidden');
+                if (state.showSavedOnly) {
+                    document.getElementById('emptyTitle').textContent = 'No saved articles yet';
+                    document.getElementById('emptyDesc').textContent = 'Click the bookmark icon on any story to save it to your reading list.';
+                } else {
+                    document.getElementById('emptyTitle').textContent = 'No articles found for this selection';
+                    document.getElementById('emptyDesc').textContent = 'This demo prototype does not have articles for that exact country pair and category yet. Try resetting your filters.';
+                }
                 return;
             }
             emptyState.classList.add('hidden');
 
             articlesGrid.innerHTML = filtered.map(article => {
                 const src = COUNTRIES[article.source];
+                const isSaved = state.savedIds.includes(article.id);
                 const isNonEnglish = article.lang && article.lang !== 'en' && article.originalHeadline;
                 const showingOriginal = !!state.showOriginalMap[article.id];
-                const displayHeadline = showingOriginal ? article.originalHeadline : article.headline;
+                const headline = showingOriginal ? article.originalHeadline : article.headline;
 
                 return `
                     <article onclick="openModal(${article.id})" class="group cursor-pointer bg-white border border-borderline rounded-2xl p-5 sm:p-6 flex flex-col justify-between hover:border-zinc-400 hover:shadow-[0_6px_20px_rgba(0,0,0,0.04)] transition-all">
                         <div>
-                            <!-- Top Source & Category Row -->
                             <div class="flex items-center justify-between gap-2 mb-3.5">
                                 <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-paper border border-borderline text-ink">
-                                    <span>${src.flag}</span> ${src.adj} Perspective
+                                    <span>${src.flag}</span> ${src.name}
                                 </span>
-                                <span class="text-[11px] font-medium text-muted">${article.time}</span>
+                                <button onclick="toggleBookmark(${article.id}, event)" title="${isSaved ? 'Remove bookmark' : 'Bookmark article'}" class="p-1.5 rounded-lg border transition-colors ${
+                                    isSaved
+                                        ? 'bg-accent text-white border-accent'
+                                        : 'bg-white text-muted border-borderline hover:text-ink hover:border-zinc-400'
+                                }">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="${isSaved ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/>
+                                    </svg>
+                                </button>
                             </div>
 
-                            <!-- Outlet & Category -->
-                            <div class="flex items-center gap-2 text-xs text-muted mb-2">
-                                <span class="font-bold text-zinc-800">${article.outlet}</span>
+                            <div class="flex flex-wrap items-center gap-2 text-xs text-muted mb-2">
+                                <span class="font-bold text-ink">${article.outlet}</span>
                                 <span>•</span>
                                 <span>${article.category}</span>
+                                <span>•</span>
+                                <span>${article.time}</span>
                             </div>
 
-                            <!-- Headline -->
                             <h3 class="font-serif text-xl font-semibold leading-snug text-ink group-hover:text-accent transition-colors mb-2.5 ${showingOriginal ? 'italic' : ''}">
-                                ${displayHeadline}
+                                ${headline}
                             </h3>
 
-                            <!-- Summary -->
                             <p class="text-sm text-muted leading-relaxed line-clamp-3 mb-4">
                                 ${article.summary}
                             </p>
                         </div>
 
-                        <!-- Card Footer -->
                         <div class="pt-3 border-t border-borderline/80 flex items-center justify-between gap-2">
                             ${isNonEnglish ? `
                                 <button onclick="toggleTranslation(${article.id}, event)" class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-[#F4F7FA] text-accent border border-[#D8E2EC] hover:bg-[#E6EEF5] transition-colors">
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg>
-                                    ${showingOriginal ? 'Show English' : 'Show Original'}
+                                    ${showingOriginal ? 'Show English' : 'Translate Headline'}
                                 </button>
-                            ` : `<span class="text-[11px] font-medium text-zinc-400">English source</span>`}
+                            ` : `<span class="text-[11px] text-zinc-400">English source</span>`}
 
-                            <span class="text-xs font-semibold text-ink group-hover:text-accent flex items-center gap-1 transition-colors">
-                                Framing angle
-                                <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                            <span class="text-xs font-semibold text-ink group-hover:text-accent transition-colors">
+                                Preview →
                             </span>
                         </div>
                     </article>
@@ -781,32 +751,34 @@
             }).join('');
         }
 
-        // Modal Logic
         function openModal(id) {
             const article = ARTICLES.find(a => a.id === id);
             if (!article) return;
 
+            state.activeModalId = id;
             const src = COUNTRIES[article.source];
-            document.getElementById('modalSourceBadge').innerHTML = `
+
+            document.getElementById('modalBadge').innerHTML = `
                 <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-paper border border-borderline text-ink">
-                    <span>${src.flag}</span> ${src.adj} Perspective
+                    <span>${src.flag}</span> ${src.name}
                 </span>
             `;
+            document.getElementById('modalOutlet').textContent = article.outlet;
             document.getElementById('modalCategory').textContent = article.category;
             document.getElementById('modalTime').textContent = article.time;
-            document.getElementById('modalOutlet').textContent = article.outlet;
-            document.getElementById('modalOutletBtnName').textContent = article.outlet;
             document.getElementById('modalHeadline').textContent = article.headline;
             document.getElementById('modalSummary').textContent = article.fullSummary;
-            document.getElementById('modalFramingNote').textContent = article.framingNote;
+            document.getElementById('modalFraming').textContent = article.framing;
 
-            const origBox = document.getElementById('modalOriginalBox');
+            const origWrap = document.getElementById('modalOriginalWrap');
             if (article.originalHeadline) {
-                origBox.classList.remove('hidden');
+                origWrap.classList.remove('hidden');
                 document.getElementById('modalOriginalText').textContent = article.originalHeadline;
             } else {
-                origBox.classList.add('hidden');
+                origWrap.classList.add('hidden');
             }
+
+            updateModalBookmarkBtn(id);
 
             const modal = document.getElementById('articleModal');
             modal.classList.remove('hidden');
@@ -814,55 +786,56 @@
             document.body.style.overflow = 'hidden';
         }
 
+        function updateModalBookmarkBtn(id) {
+            const btn = document.getElementById('modalBookmarkBtn');
+            const isSaved = state.savedIds.includes(id);
+            btn.textContent = isSaved ? 'Saved ✓' : 'Bookmark';
+            if (isSaved) {
+                btn.classList.add('bg-accent', 'text-white', 'border-accent');
+                btn.classList.remove('hover:bg-paper');
+            } else {
+                btn.classList.remove('bg-accent', 'text-white', 'border-accent');
+                btn.classList.add('hover:bg-paper');
+            }
+        }
+
+        function toggleModalBookmark() {
+            if (state.activeModalId != null) {
+                toggleBookmark(state.activeModalId);
+            }
+        }
+
         function closeModal() {
             const modal = document.getElementById('articleModal');
             modal.classList.add('hidden');
             modal.classList.remove('flex');
             document.body.style.overflow = '';
+            state.activeModalId = null;
         }
 
-        function openAboutModal() {
-            const modal = document.getElementById('aboutModal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-
-        function closeAboutModal() {
-            const modal = document.getElementById('aboutModal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        }
-
-        function simulateExternalClick(e) {
+        function handleExternalClick(e) {
             e.preventDefault();
-            showToast('In the live app, this opens the original publisher article in a new tab.');
+            showToast('In the live app, this opens the original publisher article.');
         }
 
-        function showToast(message) {
+        function showToast(msg) {
             const toast = document.getElementById('toast');
-            toast.textContent = message;
+            toast.textContent = msg;
             toast.classList.remove('hidden');
             clearTimeout(window._toastTimer);
             window._toastTimer = setTimeout(() => {
                 toast.classList.add('hidden');
-            }, 3200);
+            }, 2600);
         }
 
-        // Close modals on Escape key or backdrop click
+        // Close modal on Escape or backdrop click
         window.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') {
-                closeModal();
-                closeAboutModal();
-            }
+            if (e.key === 'Escape') closeModal();
         });
         document.getElementById('articleModal').addEventListener('click', (e) => {
             if (e.target.id === 'articleModal') closeModal();
         });
-        document.getElementById('aboutModal').addEventListener('click', (e) => {
-            if (e.target.id === 'aboutModal') closeAboutModal();
-        });
 
-        // Start
         window.onload = init;
     </script>
 </body>
