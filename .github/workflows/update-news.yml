@@ -2,8 +2,8 @@ name: Update Live News
 
 on:
   schedule:
-    - cron: "0 */6 * * *" # Every 6 hours (UTC)
-  workflow_dispatch: # Allows manual runs from the Actions tab
+    - cron: "0 */6 * * *" # Runs every 6 hours (UTC)
+  workflow_dispatch:      # Lets you run it manually anytime
 
 permissions:
   contents: write
