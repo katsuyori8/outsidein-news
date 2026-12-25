@@ -131,4 +131,6 @@ jobs:
                 "core": []
               }
             }
-          prompt: '/gemini-invoke'
+          prompt: |
+            Read `.gemini/context.json` in the workspace. It contains `issue_number`, `title`, `description`, `event_name`, and `additional_context`.
+            Respond to the user's request in `additional_context` (or the issue if `additional_context` is empty), and post your reply as a comment on `issue_number` using the `add_issue_comment` tool.
