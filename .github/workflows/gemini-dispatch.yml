@@ -157,8 +157,6 @@ jobs:
   fallthrough:
     needs:
       - 'dispatch'
-      - 'review'
-      - 'triage'
       - 'invoke'
       - 'plan-execute'
     if: |-
